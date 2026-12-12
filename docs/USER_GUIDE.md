@@ -7,7 +7,8 @@ Tap the bottom quarter of the display to enter setup. Join `METAR-Setup` (no pas
 ## Display settings
 
 - **Invert display** previews the panel color change immediately. Inversion defaults to Off. Use **Save and Restart** to keep your choice.
-- Set manual brightness from 1% to 100%, or enable automatic brightness on a CYD with an onboard light sensor.
+- Set manual brightness from 1% to 100%. Automatic brightness is unavailable because this board's documented pinout does not identify a light-sensor GPIO.
+- Set airport-change fade duration (Off, 100–500 ms total) and dimmed level (0–100% of the selected manual brightness). Defaults are 200 ms and 30%; restoring from the fade always returns to the selected brightness.
 - Enable **White background** to use a light weather screen.
 - Enable **Daily screen sleep** and enter local off and on times, such as 22:00 and 06:00. Weather updates continue in the dark, and the screen returns to its selected brightness mode at wake-up. Equal times keep the screen on.
 

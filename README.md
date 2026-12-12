@@ -1,12 +1,12 @@
 # METAR Mini
 
-**A compact, Wi-Fi-connected aviation weather display for the ESP32 Cheap Yellow Display (CYD).**
+**A compact, Wi-Fi-connected aviation weather display for the Hosyond 4.0-inch ESP32-32E display.**
 
 METAR Mini cycles through your selected airports, presenting current reported weather in a readable, color-coded format. Configure it from a phone or computer without editing firmware.
 
 ![METAR Mini displaying KTTA in LIFR conditions](Images/METAR_Mini_Main.jpg)
 
-[IFR display example](Images/METAR_Mini_IFR.jpg) · [Rear enclosure and power connection](Images/Rear_Enclosure.jpg)
+[IFR display example](Images/METAR_Mini_IFR.jpg) · [Previous 2.8-inch enclosure and power connection](Images/Rear_Enclosure.jpg)
 
 ## Features
 
@@ -16,38 +16,35 @@ METAR Mini cycles through your selected airports, presenting current reported we
 - Automatic runway lookup, filtering and manual runway entry; green highlight for the runway end with the greatest calculated positive headwind.
 - Local clock and local or UTC METAR observation time; 12/24-hour clock; Fahrenheit or Celsius.
 - Touchscreen navigation and password-free local setup portal.
-- Manual or light-sensor brightness, display inversion, black or white background, and scheduled screen sleep.
+- Manual brightness, adjustable airport-change fade, display inversion, black or white background, and scheduled screen sleep.
 - Saved settings and cached runway data; METAR requests approximately every five minutes in normal operation.
 
 ## Hardware
 
 | Item | Quantity | Notes |
 |---|---:|---|
-| ESP32-2432S028R (CYD) | 1 | 2.8-inch 240 × 320 ILI9341 display, XPT2046 resistive touch, classic ESP32 |
-| USB data/power cable | 1 | Match board connector; USB-A to USB-C is a useful option for USB-C CYD revisions |
+| Hosyond ESP32-32E | 1 | 4.0-inch 320 × 480 ST7796S display, XPT2046 resistive touch, classic ESP32 |
+| USB data/power cable | 1 | Match the board's connector |
 | 5 V USB power supply | 1 | Regulated; 1 A or greater recommended |
-| 90-degree USB-C adapter | Optional | For neat cable routing; check physical fit |
-| 3D printed enclosure | 1 | See options below |
-| M2 × 5 mm screws | As required | Included enclosure designer specifies these |
+| Compatible enclosure | Optional | Not included; existing enclosure files are for the smaller 2.8-inch board |
 
-No external weather sensor or additional wiring is required. Other CYD display-controller revisions may need different settings and are not validated here.
+The LCD and touch controller share the SPI bus. The firmware uses the LCDwiki pin assignment and portrait orientation. Touch calibration and the display colors should be checked on the actual board. Automatic brightness is not available because the board documentation does not identify a light-sensor pin.
 
 ## Installation and operation
 
-1. Use the [browser installer](https://ronearp.github.io/Metar-Mini/) or follow [Installation and compilation](docs/INSTALLATION.md) to upload with Arduino IDE.
-2. On first boot, connect to `METAR-Setup` from your phone (no password), and open `http://192.168.4.1/`.
-3. Enter airport IDs, select your Wi-Fi network, enter its password, and choose your preferences. Save and restart.
-4. See [Operating guide](docs/USER_GUIDE.md) for runway settings and touchscreen navigation.
+For a quick install, use the [METAR Mini XL browser installer](https://bradbbot.github.io/METAR-Mini-XL/installer-xl/) in desktop Chrome or Edge. It may erase saved Wi-Fi credentials and settings; configure the device again after flashing.
+
+Alternatively, follow [Installation and compilation](docs/INSTALLATION.md) to upload with Arduino IDE. On first boot, connect to `METAR-Setup` from your phone (no password), and open `http://192.168.4.1/`. Enter airport IDs, select your Wi-Fi network, enter its password, and choose your preferences. See the [Operating guide](docs/USER_GUIDE.md) for runway settings and touchscreen navigation.
 
 ## 3D-printed enclosures
 
-### Included: Weather Station Case CYD ESP32-2432S028 + BME280
+### Existing 2.8-inch CYD enclosure (not compatible)
 
-Designed by Giuseppe (Peppe) Minniti. The original [3MF file](Enclosures/Meteo%20Common%20Share.3mf) is provided unchanged under its original Creative Commons Attribution license. See [enclosure credits](Enclosures/README.md). A BME280 sensor is not needed for METAR Mini.
+The included [3MF file](Enclosures/Meteo%20Common%20Share.3mf), designed by Giuseppe (Peppe) Minniti, is for the smaller ESP32-2432S028 and will not fit the 4-inch display. It is provided unchanged under its original Creative Commons Attribution license. See [enclosure credits](Enclosures/README.md). A compatible enclosure for the 4-inch board is not included.
 
 ### Preferred: Aura – Smart Weather Forecast Display
 
-The project author's preferred angled desktop enclosure is available from [MakerWorld](https://makerworld.com/en/models/1382304-aura-smart-weather-forecast-display?from=search#profileId-1430975). Its design files are not redistributed here. A compact right-angle USB adapter can simplify rear cable routing.
+The project author's preferred angled desktop enclosure is available from [MakerWorld](https://makerworld.com/en/models/1382304-aura-smart-weather-forecast-display?from=search#profileId-1430975). Its compatibility with the 4-inch board has not been verified. Its design files are not redistributed here.
 
 ## Data and acknowledgments
 
