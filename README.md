@@ -1,10 +1,10 @@
-# METAR Mini
+# METAR Mini XL
 
 **A compact, Wi-Fi-connected aviation weather display for the Hosyond 4.0-inch ESP32-32E display.**
 
-METAR Mini cycles through your selected airports, presenting current reported weather in a readable, color-coded format. Configure it from a phone or computer without editing firmware.
+METAR Mini XL cycles through your selected airports, presenting current reported weather in a readable, color-coded format. Configure it from a phone or computer without editing firmware.
 
-![METAR Mini displaying KTTA in LIFR conditions](Images/METAR_Mini_Main.jpg)
+![METAR Mini XL displaying KTTA in LIFR conditions](Images/METAR_Mini_Main.jpg)
 
 [IFR display example](Images/METAR_Mini_IFR.jpg) · [Previous 2.8-inch enclosure and power connection](Images/Rear_Enclosure.jpg)
 
@@ -55,13 +55,13 @@ The project author's preferred angled desktop enclosure is available from [Maker
 
 ## Important aviation and security limitations
 
-METAR Mini is an informational desktop display, not certified avionics or a substitute for an official weather briefing, current charts, NOTAMs, ATIS or pilot judgment. Reports may be stale, missing or incorrect. Verify observations and their timestamps independently. Runway highlighting is a wind-only calculation, not an operational runway recommendation. Manual runway headings are approximated from runway numbers (magnetic convention), whereas METAR winds and downloaded headings are true; magnetic variation can affect the result. The software does not account for closures, runway length, surface conditions or aircraft limitations.
+METAR Mini XL is an informational desktop display, not certified avionics or a substitute for an official weather briefing, current charts, NOTAMs, ATIS or pilot judgment. Reports may be stale, missing or incorrect. Verify observations and their timestamps independently. Runway highlighting is a wind-only calculation, not an operational runway recommendation. Manual runway headings are approximated from runway numbers (magnetic convention), whereas METAR winds and downloaded headings are true; magnetic variation can affect the result. The software does not account for closures, runway length, surface conditions or aircraft limitations.
 
 The setup access point is unprotected and the firmware does not verify HTTPS server certificates. Use setup only in a trusted setting and do not treat fetched data as authenticated. Wi-Fi credentials are saved on the device.
 
 ## Software licensing and commercial use
 
-METAR Mini is a free, community-oriented project for aviation enthusiasts, pilots and makers. The project-authored firmware is licensed under the [PolyForm Noncommercial License 1.0.0](https://spdx.org/licenses/PolyForm-Noncommercial-1.0.0.html). See [LICENSE](LICENSE) for the license reference and required notice.
+METAR Mini XL is a free, community-oriented project for aviation enthusiasts, pilots and makers. The project-authored firmware is licensed under the [PolyForm Noncommercial License 1.0.0](https://spdx.org/licenses/PolyForm-Noncommercial-1.0.0.html). See [LICENSE](LICENSE) for the license reference and required notice.
 
 You are welcome to build units for personal use or gifts, and to use, modify and share the firmware subject to the license terms. Commercial manufacture and sale of devices incorporating the firmware are not authorized without separate written permission from the copyright holder. The governing license terms control over this summary.
 
