@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>METAR Mini XL | Browser installer</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#101b2b;color:#e9f0f8;font:16px/1.6 system-ui,sans-serif}
+    main{max-width:820px;margin:auto;padding:32px 20px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+    h1{font-size:clamp(34px,7vw,56px);line-height:1.1;margin:38px 0 12px}
+    h2{line-height:1.25}
+    a{color:#8ed5ff}
+    section{background:#1b2b40;border:1px solid #34465c;border-radius:16px;padding:24px;margin:24px 0}
+    .muted,footer{color:#b7c7d9}
+    .warning{border-left:3px solid #f5c26b;padding-left:12px}
+    .install{display:block;width:100%;margin:24px 0 12px;text-align:center}
+    button{background:#83d4ff;color:#102236;border:0;border-radius:8px;padding:16px 24px;font:bold 18px system-ui,sans-serif;cursor:pointer}
+    footer{font-size:13px}
+    @media(max-width:600px){section{padding:18px}header{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <strong>METAR MINI XL / v4.7</strong>
+    <a href="https://github.com/bradbbot/METAR-Mini-XL">Source and project details</a>
+  </header>
+
+  <h1>METAR Mini XL</h1>
+  <p class="muted">Browser installer for the Hosyond 4.0-inch, 320 × 480 ESP32-32E display with ST7796S LCD and XPT2046 resistive touch.</p>
+  <section>
+    <h2>Install over USB</h2>
+    <p>Use desktop Google Chrome or Microsoft Edge over this HTTPS page. Connect the display by USB with a data-capable cable, then choose its serial port when prompted.</p>
+    <p class="warning"><strong>Fresh install:</strong> this installer can erase the board’s flash, including saved Wi-Fi credentials and settings. You’ll need to configure the device again after installation.</p>
+    <esp-web-install-button class="install" manifest="manifest.json">
+      <button slot="activate">Install METAR Mini XL</button>
+      <span slot="unsupported">Use desktop Chrome or Edge, which support Web Serial.</span>
+      <span slot="not-allowed">Open this installer from its HTTPS GitHub Pages address.</span>
+    </esp-web-install-button>
+    <p class="muted">If the serial port does not appear, close Arduino IDE’s Serial Monitor and other programs using the port. The board may require a USB-to-serial driver for its CH340C interface.</p>
+  </section>
+
+  <section>
+    <h2>After installation</h2>
+    <ol>
+      <li>Connect to the device’s <code>METAR-Setup</code> Wi-Fi network.</li>
+      <li>Open <code>http://192.168.4.1/</code> and enter your Wi-Fi and airport settings.</li>
+      <li>Confirm the display, touch response, weather data, and airport rotation.</li>
+    </ol>
+    <p><a href="https://github.com/bradbbot/METAR-Mini-XL/blob/main/docs/USER_GUIDE.md">Read the operating guide</a> · <a href="https://github.com/bradbbot/METAR-Mini-XL/blob/main/docs/INSTALLATION.md">Arduino IDE installation and troubleshooting</a></p>
+  </section>
+
+  <footer>
+    <p>METAR Mini project-authored firmware is licensed under the <a href="https://polyformproject.org/licenses/noncommercial/1.0.0/">PolyForm Noncommercial License 1.0.0</a>. Noncommercial redistribution must include the license terms and required notice. Commercial use is not authorized by this license. Third-party libraries retain their own licenses.</p>
+    <p>Required Notice: Copyright 2026 Ron Earp (https://github.com/ronearp/Metar-Mini)</p>
+    <p>Informational display only; not certified aviation equipment. Verify weather with official sources and do not rely on this display as the sole source for operational decisions.</p>
+  </footer>
+</main>
+</body>
+</html>

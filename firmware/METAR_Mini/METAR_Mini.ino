@@ -14,7 +14,7 @@
 
 // =====================================================
 // METAR WEATHER STATION v4.6
-// ESP32-2432S028 / Cheap Yellow Display
+// Hosyond 4.0-inch ESP32-32E, ST7796S display
 //
 // Ron Earp and ChatGPT, with contributions by Chip Flemming.
 //
@@ -67,12 +67,12 @@
 // - Existing saved preferences and runway cache
 // =====================================================
 
-// VERIFIED CYD HARDWARE SETTINGS
+// LCDwiki Hosyond 4-inch ST7796S/XPT2046 pin assignments
 #define TOUCH_CS 33
 #define TOUCH_IRQ 36
-#define TOUCH_MOSI 32
-#define TOUCH_MISO 39
-#define TOUCH_CLK 25
+#define TOUCH_MOSI 13
+#define TOUCH_MISO 12
+#define TOUCH_CLK 14
 
 #define MAX_AIRPORTS 20
 #define MAX_RUNWAY_ENDS 16
@@ -91,7 +91,7 @@ const unsigned long RUNWAY_REFRESH_SECONDS = 28UL * 24 * 60 * 60;
 const unsigned long SETUP_IDLE_NO_CLIENT_MS = 5UL * 60 * 1000;
 const unsigned long SETUP_IDLE_WITH_CLIENT_MS = 15UL * 60 * 1000;
 
-const char* VERSION_TEXT = "4.6";
+const char* VERSION_TEXT = "4.7";
 
 const char* AP_NAME = "METAR-Setup";
 
@@ -103,14 +103,13 @@ uint16_t BG = TFT_BLACK;
 uint16_t FG = TFT_WHITE;
 uint16_t DIM = TFT_WHITE;
 uint16_t warningColor = TFT_YELLOW;
-const int BACKLIGHT_PIN = 21;
-const int LIGHT_SENSOR_PIN = 34;
+const int BACKLIGHT_PIN = 27;
 const uint16_t BEST_GREEN = TFT_GREEN;  // Best runway text on black
 const uint16_t VFR_GREEN = 0x01C2;      // Deep forest green in RGB565
 
 TFT_eSPI tft = TFT_eSPI();
 
-SPIClass touchSPI(VSPI);
+SPIClass touchSPI(HSPI);
 XPT2046_Touchscreen touch(TOUCH_CS, TOUCH_IRQ);
 
 WebServer server(80);
@@ -219,7 +218,8 @@ bool displayInverted = false;  // What the panel is showing right now
                                // (differs from invertColors during a preview)
 
 int brightness = 100;
-bool autoBrightness = false;
+int airportFadeDurationMs = 200;
+int airportFadeFloorPercent = 30;
 bool whiteBackground = false;
 bool sleepEnabled = false;
 int sleepStart = 22 * 60;
@@ -359,8 +359,6 @@ bool inSleepWindow(int minutes, int start, int end) {
 
 void updateBacklight() {
   static int lastDuty = -1;
-  static int filteredLight = -1;
-  static unsigned long lastLightRead = 0;
   displayAsleep = false;
 
   if (!setupMode && sleepEnabled) {
@@ -377,16 +375,6 @@ void updateBacklight() {
     duty = max(duty, 51);  // Keep setup readable even at minimum brightness.
   } else if (displayAsleep) {
     duty = 0;
-  } else if (autoBrightness) {
-    unsigned long now = millis();
-    if (filteredLight < 0 || now - lastLightRead >= 500UL) {
-      // CYD divider: readings fall as ambient light increases.
-      int reading = analogReadMilliVolts(LIGHT_SENSOR_PIN);
-      filteredLight = filteredLight < 0 ? reading : (3 * filteredLight + reading) / 4;
-      lastLightRead = now;
-    }
-    int level = map(constrain(filteredLight, 25, 1250), 25, 1250, 100, 12);
-    duty = max(3, level * level * 255 / 10000);
   }
 
   if (duty != lastDuty) {
@@ -430,19 +418,22 @@ void drawHeavyText(
 
 void statusMessage(String title, String detail) {
   tft.fillScreen(BG);
+  const int centerX = tft.width() / 2;
+  const bool largePortrait = tft.height() >= 400;
+  const int textFont = largePortrait ? 4 : 2;
 
   drawHeavyText(
-    "METAR STATION", 120, 40, 4,
+    "METAR STATION", centerX, tft.height() / 6, textFont,
     FG, BG, MC_DATUM
   );
 
   drawHeavyText(
-    title, 120, 145, 2,
+    title, centerX, tft.height() / 2 - 20, textFont,
     FG, BG, MC_DATUM
   );
 
   drawHeavyText(
-    detail, 120, 180, 2,
+    detail, centerX, tft.height() / 2 + 15, textFont,
     FG, BG, MC_DATUM
   );
 }
@@ -538,7 +529,8 @@ void saveSettings() {
   prefs.putBool("obsUTC", observationUTC);
   prefs.putBool("invert", invertColors);
   prefs.putInt("brightness", brightness);
-  prefs.putBool("autoLight", autoBrightness);
+  prefs.putInt("fadeMs", airportFadeDurationMs);
+  prefs.putInt("fadePct", airportFadeFloorPercent);
   prefs.putBool("whiteBg", whiteBackground);
   prefs.putBool("sleepOn", sleepEnabled);
   prefs.putInt("sleepStart", sleepStart);
@@ -557,7 +549,8 @@ void loadSettings() {
   observationUTC = prefs.getBool("obsUTC", false);
   invertColors = prefs.getBool("invert", false);
   brightness = constrain(prefs.getInt("brightness", 100), 1, 100);
-  autoBrightness = prefs.getBool("autoLight", false);
+  airportFadeDurationMs = constrain(prefs.getInt("fadeMs", 200), 0, 500);
+  airportFadeFloorPercent = constrain(prefs.getInt("fadePct", 30), 0, 100);
   whiteBackground = prefs.getBool("whiteBg", false);
   sleepEnabled = prefs.getBool("sleepOn", false);
   sleepStart = constrain(prefs.getInt("sleepStart", 22 * 60), 0, 1439);
@@ -859,11 +852,18 @@ void processRunwayCSVLine(
 }
 
 void drawDownloadProgress(int percent) {
-  tft.fillRect(0, 168, 240, 26, BG);
+  const int centerX = tft.width() / 2;
+  const int centerY = tft.height() / 2;
+  const int textFont = tft.height() >= 400 ? 4 : 2;
+  const int clearHeight = textFont == 4 ? 100 : 60;
+  tft.fillRect(
+    0, centerY - clearHeight / 2,
+    tft.width(), clearHeight, BG
+  );
 
   drawHeavyText(
     "Downloading " + String(percent) + "%",
-    120, 180, 2,
+    centerX, centerY, textFont,
     FG, BG, MC_DATUM
   );
 }
@@ -1136,33 +1136,36 @@ void displayRow(
   uint16_t valueColor = FG
 ) {
   const int left = 7;
-  const int right = 232;
+  const int right = tft.width() - 8;
+  const int font = tft.height() >= 400 ? 4 : 2;
 
-  int labelWidth = tft.textWidth(label, 2);
+  int labelWidth = tft.textWidth(label, font);
   int availableWidth =
     right - left - labelWidth - 12;
 
   if (availableWidth < 40)
     availableWidth = 40;
 
-  value = fitText(value, 2, availableWidth);
+  value = fitText(value, font, availableWidth);
 
   drawHeavyText(
-    label, left, y, 2,
+    label, left, y, font,
     DIM, BG, TL_DATUM
   );
 
   drawHeavyText(
-    value, right - 1, y, 2,
+    value, right - 1, y, font,
     valueColor, BG, TR_DATUM
   );
 }
 
 void drawRunways(JsonObjectConst metar) {
-  const int y = 235;
+  const bool largePortrait = tft.height() >= 400;
+  const int font = largePortrait ? 4 : 2;
+  const int y = largePortrait ? 356 : 235;
 
   drawHeavyText(
-    "RUNWAYS", 7, y, 2,
+    "RUNWAYS", 7, y, font,
     DIM, BG, TL_DATUM
   );
 
@@ -1174,7 +1177,7 @@ void drawRunways(JsonObjectConst metar) {
 
   if (!hasVisibleRunways) {
     drawHeavyText(
-      "Unavailable", 232, y, 2,
+      "Unavailable", tft.width() - 8, y, font,
       DIM, BG, TR_DATUM
     );
     return;
@@ -1193,8 +1196,8 @@ void drawRunways(JsonObjectConst metar) {
     if (i != best && runwayIsSelected(currentAirport, r.ends[i].id)) order[n++] = i;
   }
 
-  const int rightX = 232;
-  const int minimumX = 91;
+  const int rightX = tft.width() - 8;
+  const int minimumX = largePortrait ? 140 : 91;
   const int availableWidth = rightX - minimumX;
 
   // Choose what fits in priority order, so the best
@@ -1204,7 +1207,7 @@ void drawRunways(JsonObjectConst metar) {
   int usedWidth = 0;
 
   for (int j = 0; j < n; j++) {
-    int width = tft.textWidth(r.ends[order[j]].id, 2) + 7;
+    int width = tft.textWidth(r.ends[order[j]].id, font) + 7;
 
     if (usedWidth + width > availableWidth) continue;
 
@@ -1220,13 +1223,13 @@ void drawRunways(JsonObjectConst metar) {
     int i = shown[j];
 
     String id = r.ends[i].id;
-    int width = tft.textWidth(id, 2) + 7;
+    int width = tft.textWidth(id, font) + 7;
 
     uint16_t color =
       (i == best) ? (whiteBackground ? VFR_GREEN : BEST_GREEN) : FG;
 
     drawHeavyText(
-      id, x - 1, y, 2,
+      id, x - 1, y, font,
       color, BG, TR_DATUM
     );
 
@@ -1345,7 +1348,12 @@ String formatTime(time_t timestamp, bool utc) {
 }
 
 void drawClockLine(long obsTimestamp) {
-  tft.fillRect(0, 277, 240, 43, BG);
+  const int height = tft.height();
+  const int width = tft.width();
+  const bool largePortrait = height >= 400;
+  const int clockAreaTop = largePortrait ? height - 72 : 277;
+  const int dividerY = clockAreaTop - 5;
+  tft.fillRect(0, clockAreaTop, width, height - clockAreaTop, BG);
 
   time_t now = time(nullptr);
 
@@ -1362,28 +1370,54 @@ void drawClockLine(long obsTimestamp) {
     (observationUTC ? "Z " : "OBS ") +
     obsClock;
 
-  drawHeavyText(
-    left, 5, 283, 2,
-    FG, BG, TL_DATUM
-  );
-
-  drawHeavyText(
-    right, 234, 283, 2,
-    FG, BG, TR_DATUM
-  );
-
+  long ageMinutes = -1;
   if (now >= 1700000000 && obsTimestamp > 0) {
-    long ageMinutes =
-      (long)(now - obsTimestamp) / 60;
+    ageMinutes = (long)(now - obsTimestamp) / 60;
+  }
+  const uint16_t observationColor =
+    ageMinutes >= 60 ? warningColor : FG;
 
-    if (ageMinutes >= 60) {
-      drawHeavyText(
-        ageMinutes >= 120 ?
-          "STALE METAR" : "OLD METAR",
-        120, 311, 2,
-        warningColor, BG, MC_DATUM
-      );
+  if (largePortrait) {
+    const int fontHeight = tft.fontHeight(4);
+    const int lineSpacing = fontHeight + 2;
+    const int rectangleCenterY = (dividerY + height) / 2;
+    const int firstLineY = rectangleCenterY - lineSpacing / 2;
+
+    if (ageMinutes >= 120) {
+      right = "STALE " + right;
+    } else if (ageMinutes >= 60) {
+      right = "OLD " + right;
     }
+
+    drawHeavyText(
+      left, width / 2, firstLineY, 4,
+      FG, BG, MC_DATUM
+    );
+
+    drawHeavyText(
+      fitText(right, 4, width - 16), width / 2, firstLineY + lineSpacing, 4,
+      observationColor, BG, MC_DATUM
+    );
+  } else {
+    const int clockY = clockAreaTop + 6;
+    drawHeavyText(
+      left, 5, clockY, 2,
+      FG, BG, TL_DATUM
+    );
+
+    drawHeavyText(
+      right, width - 6, clockY, 2,
+      FG, BG, TR_DATUM
+    );
+  }
+
+  if (!largePortrait && ageMinutes >= 60) {
+    drawHeavyText(
+      ageMinutes >= 120 ?
+        "STALE METAR" : "OLD METAR",
+      width / 2, height - 10, 2,
+      warningColor, BG, MC_DATUM
+    );
   }
 }
 
@@ -1449,11 +1483,19 @@ void drawMETAR(JsonObjectConst metar) {
 
   tft.fillScreen(BG);
 
+  const int width = tft.width();
+  const int height = tft.height();
+  const bool largePortrait = height >= 400;
+  const int bannerHeight = largePortrait ? 64 : 46;
+  const int firstRowY = largePortrait ? 78 : 52;
+  const int rowSpacing = largePortrait ? 42 : 26;
+  const int clockAreaTop = largePortrait ? height - 72 : 272;
+
   uint16_t banner = categoryColor(category);
-  tft.fillRect(0, 0, 240, 46, banner);
+  tft.fillRect(0, 0, width, bannerHeight, banner);
 
   drawHeavyText(
-    airport, 10, 23, 4,
+    airport, 10, bannerHeight / 2, 4,
     TFT_WHITE, banner, ML_DATUM
   );
 
@@ -1461,13 +1503,13 @@ void drawMETAR(JsonObjectConst metar) {
 
   if (
     tft.textWidth(airport, 4) +
-    tft.textWidth(category, 4) + 24 > 240
+    tft.textWidth(category, 4) + 24 > width
   ) {
     categoryFont = 2;
   }
 
   drawHeavyText(
-    category, 230, 23, categoryFont,
+    category, width - 10, bannerHeight / 2, categoryFont,
     TFT_WHITE, banner, MR_DATUM
   );
 
@@ -1501,11 +1543,11 @@ void drawMETAR(JsonObjectConst metar) {
     }
   }
 
-  displayRow(52, "WIND", wind);
+  displayRow(firstRowY, "WIND", wind);
 
   // CLOUDS
   displayRow(
-    78, "CLOUDS",
+    firstRowY + rowSpacing, "CLOUDS",
     cloudDescription(metar["clouds"])
   );
 
@@ -1515,7 +1557,7 @@ void drawMETAR(JsonObjectConst metar) {
   if (visibility != "--")
     visibility += " SM";
 
-  displayRow(104, "VIS", visibility);
+  displayRow(firstRowY + rowSpacing * 2, "VIS", visibility);
 
   // ALTIMETER
   String altimeter = "--";
@@ -1528,7 +1570,7 @@ void drawMETAR(JsonObjectConst metar) {
     );
   }
 
-  displayRow(130, "ALT", altimeter + " inHg");
+  displayRow(firstRowY + rowSpacing * 3, "ALT", altimeter + " inHg");
 
   // TEMPERATURE / DEW POINT
   String tempDew =
@@ -1537,9 +1579,9 @@ void drawMETAR(JsonObjectConst metar) {
     temperatureText(metar["dewp"]) +
     (useFahrenheit ? " F" : " C");
 
-  displayRow(156, "TEMP/DEW", tempDew);
+  displayRow(firstRowY + rowSpacing * 4, "TEMP/DEW", tempDew);
 
-  displayRow(182, "DEN ALT", densityAltitudeText(metar));
+  displayRow(firstRowY + rowSpacing * 5, "DEN ALT", densityAltitudeText(metar));
 
   // WEATHER
   String weather = weatherDescription(
@@ -1547,7 +1589,7 @@ void drawMETAR(JsonObjectConst metar) {
   );
 
   displayRow(
-    208, "WEATHER", weather,
+    firstRowY + rowSpacing * 6, "WEATHER", weather,
     weather == "None reported" ?
       DIM : warningColor
   );
@@ -1557,7 +1599,7 @@ void drawMETAR(JsonObjectConst metar) {
 
   // CLOCKS
   tft.drawFastHLine(
-    5, 272, 230, TFT_DARKGREY
+    5, clockAreaTop - 5, width - 10, TFT_DARKGREY
   );
 
   long obsTimestamp =
@@ -1590,6 +1632,36 @@ void drawCurrentAirport() {
   }
 
   drawMETAR(doc.as<JsonObjectConst>());
+}
+
+void drawNextAirportWithFade() {
+  if (tft.height() < 400 || displayAsleep ||
+      airportFadeDurationMs == 0 || airportFadeFloorPercent >= 100) {
+    drawCurrentAirport();
+    return;
+  }
+
+  const int targetDuty =
+    max(1, brightness * brightness * 255 / 10000);
+  const int floorDuty = targetDuty * airportFadeFloorPercent / 100;
+  const int steps = 5;
+  const int stepDelayMs = airportFadeDurationMs / (steps * 2);
+
+  for (int step = 1; step <= steps; step++) {
+    int duty = targetDuty -
+      (targetDuty - floorDuty) * step / steps;
+    analogWrite(BACKLIGHT_PIN, duty);
+    delay(stepDelayMs);
+  }
+
+  drawCurrentAirport();
+
+  for (int step = 1; step <= steps; step++) {
+    int duty = floorDuty +
+      (targetDuty - floorDuty) * step / steps;
+    analogWrite(BACKLIGHT_PIN, duty);
+    delay(stepDelayMs);
+  }
 }
 
 // =====================================================
@@ -1879,9 +1951,36 @@ small {color:#c4d0e2;}
   page += "<label>Manual brightness (1–100%)</label>";
   page += "<input type=\"number\" name=\"brightness\" min=\"1\" max=\"100\" value=\"";
   page += String(brightness) + "\">";
-  page += "<label class=\"check\"><input type=\"checkbox\" name=\"autoLight\"";
-  if (autoBrightness) page += " checked";
-  page += ">Automatic brightness (onboard light sensor)</label>";
+  page += "<label>Airport-change fade duration</label>";
+  page += "<select name=\"fadeMs\">";
+  const int fadeDurations[] = {0, 100, 200, 300, 400, 500};
+  for (int duration : fadeDurations) {
+    page += "<option value=\"";
+    page += String(duration);
+    page += "\"";
+    if (airportFadeDurationMs == duration) page += " selected";
+    page += ">";
+    if (duration == 0) page += "Off";
+    else page += String(duration) + " ms";
+    page += "</option>";
+  }
+  page += "</select>";
+  page += "<small>Total time for dimming and restoring the display.</small>";
+  page += "<label>Dimmed level (% of manual brightness)</label>";
+  page += "<select name=\"fadePct\">";
+  const int fadeLevels[] = {0, 10, 20, 30, 40, 50, 70, 100};
+  for (int level : fadeLevels) {
+    page += "<option value=\"";
+    page += String(level);
+    page += "\"";
+    if (airportFadeFloorPercent == level) page += " selected";
+    page += ">";
+    page += String(level) + "%";
+    page += "</option>";
+  }
+  page += "</select>";
+  page += "<small>Percent of your selected manual brightness at the dimmest point. ";
+  page += "100% disables dimming.</small>";
   page += "<label class=\"check\"><input type=\"checkbox\" name=\"whiteBg\"";
   if (whiteBackground) page += " checked";
   page += ">White background</label>";
@@ -2121,51 +2220,64 @@ METAR observations refresh every five minutes.
 
 void setupScreen() {
   tft.fillScreen(BG);
+  const int centerX = tft.width() / 2;
+  const int height = tft.height();
+  const bool largePortrait = height >= 400;
+  const int bodyFont = largePortrait ? 4 : 2;
+  const int titleY = largePortrait ? 50 : height * 15 / 100;
+  const int connectY = largePortrait ? 110 : height * 23 / 100;
+  const int networkY = largePortrait ? 148 : height * 28 / 100;
+  const int apY = largePortrait ? 195 : height * 36 / 100;
+  const int passwordY = largePortrait ? 242 : height * 44 / 100;
+  const int browserY = largePortrait ? 289 : height * 52 / 100;
+  const int addressY = largePortrait ? 338 : height * 58 / 100;
+  const int retryY = largePortrait ? 386 : height * 65 / 100;
+  const int exitY = largePortrait ? 434 : height * 72 / 100;
 
   drawHeavyText(
-    "SETUP MODE", 120, 40, 4,
+    "SETUP MODE", centerX, titleY, 4,
     TFT_CYAN, BG, MC_DATUM
   );
 
   drawHeavyText(
-    "Connect your phone", 120, 95, 2,
+    "Connect your phone", centerX, connectY, bodyFont,
     FG, BG, MC_DATUM
   );
 
   drawHeavyText(
-    "to Wi-Fi network:", 120, 120, 2,
+    "to Wi-Fi network:", centerX, networkY, bodyFont,
     FG, BG, MC_DATUM
   );
 
   drawHeavyText(
-    AP_NAME, 120, 153, 4,
+    AP_NAME, centerX, apY, 4,
     warningColor, BG, MC_DATUM
   );
 
   drawHeavyText(
-    "No password needed", 120, 193, 2,
+    "No password needed", centerX, passwordY, bodyFont,
     FG, BG, MC_DATUM
   );
 
   drawHeavyText(
-    "Open browser:", 120, 230, 2,
+    "Open browser:", centerX, browserY, bodyFont,
     FG, BG, MC_DATUM
   );
 
   drawHeavyText(
-    "192.168.4.1", 120, 256, 4,
+    "192.168.4.1", centerX, addressY, 4,
     FG, BG, MC_DATUM
   );
 
   if (setupFromBootFailure && savedSSID.length() > 0) {
     drawHeavyText(
-      "Wi-Fi retry in 5 min if idle", 120, 282, 2,
+      "Wi-Fi retry in 5 min if idle", centerX, retryY, 2,
       warningColor, BG, MC_DATUM
     );
   }
 
   drawHeavyText(
-    "TAP TOP TO EXIT", 120, 303, 2,
+    "TAP TOP TO EXIT", centerX, exitY, bodyFont,
     TFT_GREEN, BG, MC_DATUM
   );
 }
@@ -2254,7 +2366,23 @@ void initializePortalRoutes() {
     invertColors = server.hasArg("invert");
     int proposedBrightness = server.arg("brightness").toInt();
     if (proposedBrightness >= 1 && proposedBrightness <= 100) brightness = proposedBrightness;
-    autoBrightness = server.hasArg("autoLight");
+    if (server.hasArg("fadeMs")) {
+      int proposedFadeDuration = server.arg("fadeMs").toInt();
+      if (proposedFadeDuration == 0 || proposedFadeDuration == 100 ||
+          proposedFadeDuration == 200 || proposedFadeDuration == 300 ||
+          proposedFadeDuration == 400 || proposedFadeDuration == 500) {
+        airportFadeDurationMs = proposedFadeDuration;
+      }
+    }
+    if (server.hasArg("fadePct")) {
+      int proposedFadeLevel = server.arg("fadePct").toInt();
+      if (proposedFadeLevel == 0 || proposedFadeLevel == 10 ||
+          proposedFadeLevel == 20 || proposedFadeLevel == 30 ||
+          proposedFadeLevel == 40 || proposedFadeLevel == 50 ||
+          proposedFadeLevel == 70 || proposedFadeLevel == 100) {
+        airportFadeFloorPercent = proposedFadeLevel;
+      }
+    }
     whiteBackground = server.hasArg("whiteBg");
     sleepEnabled = server.hasArg("sleepOn");
     sleepStart = parseSettingsTime(server.arg("sleepStart"), sleepStart);
@@ -2433,13 +2561,13 @@ void handleTouch() {
 
     if (p.z > 100) {
       int screenX = constrain(
-        map(p.x, 330, 3690, 0, 239),
-        0, 239
+        map(p.x, 330, 3690, 0, tft.width() - 1),
+        0, tft.width() - 1
       );
 
       int screenY = constrain(
-        map(p.y, 260, 3730, 0, 319),
-        0, 319
+        map(p.y, 260, 3730, 0, tft.height() - 1),
+        0, tft.height() - 1
       );
 
       Serial.printf(
@@ -2447,13 +2575,13 @@ void handleTouch() {
         screenX, screenY
       );
 
-      if (screenY >= 240) {
+      if (screenY >= tft.height() * 3 / 4) {
         startSetupPortal();
       } else {
         advanceAirport();
 
         lastRotate = millis();
-        drawCurrentAirport();
+        drawNextAirportWithFade();
       }
     }
   }
@@ -2469,8 +2597,7 @@ void setup() {
   Serial.begin(115200);
   delay(1000);
 
-  // VERIFIED BACKLIGHT
-  pinMode(LIGHT_SENSOR_PIN, INPUT);
+  // Initialize the board's active-high backlight.
   analogWrite(BACKLIGHT_PIN, 255);
 
   // Read the saved inversion setting before the
@@ -2479,13 +2606,12 @@ void setup() {
   invertColors = prefs.getBool("invert", false);
   prefs.end();
 
-  // VERIFIED DISPLAY INITIALIZATION
-  // KEEP EXACT ORDER
+  // Initialize the display before applying saved inversion.
   tft.init();
   tft.setRotation(0);
   setDisplayInverted(invertColors);  // tft.invertDisplay(): false = unchecked, true = checked
 
-  // VERIFIED TOUCH HARDWARE
+  // Initialize XPT2046 touch on the display's shared HSPI pins.
   touchSPI.begin(
     TOUCH_CLK,
     TOUCH_MISO,
@@ -2610,13 +2736,13 @@ void loop() {
 
       if (p.z > 100) {
         int screenY = constrain(
-          map(p.y, 260, 3730, 0, 319),
-          0, 319
+          map(p.y, 260, 3730, 0, tft.height() - 1),
+          0, tft.height() - 1
         );
 
         markSetupActivity();
 
-        if (screenY < 240) {
+        if (screenY < tft.height() * 3 / 4) {
           Serial.println(
             "Exiting Setup Mode by touch"
           );
@@ -2688,7 +2814,7 @@ void loop() {
     advanceAirport();
 
     lastRotate = now;
-    drawCurrentAirport();
+    drawNextAirportWithFade();
   }
 
   // Wi-Fi recovery
