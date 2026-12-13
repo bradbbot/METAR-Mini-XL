@@ -9,6 +9,7 @@
 - Clears the preceding runway status and progress text before each redraw, adds configurable airport-change fade settings (defaults: 200 ms, dim to 30% of manual brightness), and centers the clock text block in the area below its divider.
 - Removes automatic brightness because the board documentation does not identify a light-sensor GPIO.
 - Adds a browser installer for the Hosyond 4.0-inch board, tested with desktop Chrome/Edge.
+- Caches completed runway lookups with no matching records, preventing a full database download after every restart.
 
 Compiled and tested on the physical board with Arduino ESP32 2.0.17, TFT_eSPI 2.5.43, ArduinoJson 7.4.3, and XPT2046_Touchscreen 1.4.
 
