@@ -1,6 +1,6 @@
 # METAR Mini XL
 
-**A compact, Wi-Fi-connected aviation weather display for the Hosyond 4.0-inch ESP32-32E display.**
+**A compact, Wi-Fi-connected aviation weather display for the XIITIA-branded 4.0-inch ESP32 display.**
 
 METAR Mini XL cycles through your selected airports, presenting current reported weather in a readable, color-coded format. Configure it from a phone or computer without editing firmware.
 
@@ -23,12 +23,12 @@ METAR Mini XL cycles through your selected airports, presenting current reported
 
 | Item | Quantity | Notes |
 |---|---:|---|
-| Hosyond ESP32-32E | 1 | 4.0-inch 320 × 480 ST7796S display, XPT2046 resistive touch, classic ESP32 |
+| XIITIA 4.0-inch ESP32 display | 1 | 320 × 480 ST7796S LCD, XPT2046 resistive touch, classic ESP32; this is the board used for testing |
 | USB data/power cable | 1 | Match the board's connector |
 | 5 V USB power supply | 1 | Regulated; 1 A or greater recommended |
 | Compatible enclosure | Optional | Not included; existing enclosure files are for the smaller 2.8-inch board |
 
-The LCD and touch controller share the SPI bus. The firmware uses the LCDwiki pin assignment and portrait orientation. Touch calibration and the display colors should be checked on the actual board. Automatic brightness is not available because the board documentation does not identify a light-sensor pin.
+The LCD and touch controller share the SPI bus. The firmware uses the LCDwiki pin assignment and portrait orientation. Similarly equipped boards from other brands may work if their display controller, touch controller, resolution, and pin assignment match, but they have not been independently verified. Check touch calibration and display colors on the actual board. Automatic brightness is not available because the board documentation does not identify a light-sensor pin.
 
 ## Installation and operation
 
