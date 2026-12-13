@@ -14,7 +14,7 @@
 
 // =====================================================
 // METAR WEATHER STATION v4.6
-// Hosyond 4.0-inch ESP32-32E, ST7796S display
+// XIITIA-branded 4.0-inch ESP32 display, ST7796S
 //
 // Ron Earp and ChatGPT, with contributions by Chip Flemming.
 //
@@ -67,7 +67,7 @@
 // - Existing saved preferences and runway cache
 // =====================================================
 
-// LCDwiki Hosyond 4-inch ST7796S/XPT2046 pin assignments
+// LCDwiki XIITIA 4-inch ST7796S/XPT2046 pin assignments
 #define TOUCH_CS 33
 #define TOUCH_IRQ 36
 #define TOUCH_MOSI 13

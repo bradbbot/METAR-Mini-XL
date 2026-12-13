@@ -20,7 +20,7 @@ Copy `TFT_eSPI/Setup_ST7796_METAR.h` from this repository into the installed TFT
 #include <User_Setups/Setup_ST7796_METAR.h>
 ```
 
-Back up your previous configuration. Library updates can overwrite this change. This setup targets the Hosyond 4.0-inch 320 × 480 ST7796S board using the LCDwiki pin assignment: LCD CS 15, DC 2, SCK 14, MOSI 13, MISO 12, reset tied to ESP32 EN, backlight 27 (active high), and touch CS 33 / IRQ 36. The XPT2046 touchscreen shares the display's HSPI bus. Do not enable another TFT driver simultaneously.
+Back up your previous configuration. Library updates can overwrite this change. This setup was tested on a XIITIA-branded 4.0-inch 320 × 480 ST7796S board using the LCDwiki pin assignment: LCD CS 15, DC 2, SCK 14, MOSI 13, MISO 12, reset tied to ESP32 EN, backlight 27 (active high), and touch CS 33 / IRQ 36. The XPT2046 touchscreen shares the display's HSPI bus. Similarly equipped boards may work if their controller, resolution, and pin assignment match, but have not been independently verified. Do not enable another TFT driver simultaneously.
 
 The sketch initializes the display in the order `init()`, `setRotation(0)`, then the saved inversion setting (Off by default). Rotation 0 is portrait. Touch raw-coordinate calibration values are starting values and may need adjustment for the individual panel.
 
