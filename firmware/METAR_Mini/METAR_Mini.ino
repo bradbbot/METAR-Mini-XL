@@ -623,7 +623,7 @@ void saveRunwayCache() {
   for (int a = 0; a < airportCount; a++) {
     if (!runwayData[a].loaded || runwayPrefs[a].mode == 2) continue;
 
-    String data;
+    String data = runwayData[a].count == 0 ? "-" : "";
 
     for (int i = 0; i < runwayData[a].count; i++) {
       if (i) data += ",";
@@ -652,6 +652,10 @@ void loadRunwayCache() {
     );
 
     if (data.length() == 0) continue;
+    if (data == "-") {
+      runwayData[a].loaded = true;
+      continue;
+    }
 
     int start = 0;
 
@@ -1026,11 +1030,14 @@ bool downloadRunwayDatabase(bool refreshAll) {
     return false;
   }
 
-  // Replace data only for airports the download found.
-  // An airport with no database entry keeps whatever it had.
+  // Replace data for airports found in the complete database.
+  // Cache an empty result too, so missing airports do not
+  // trigger a full database download on every restart.
   for (int i = 0; i < airportCount; i++) {
-    if (needed[i] && runwayTemp[i].count > 0) {
-      runwayData[i] = runwayTemp[i];
+    if (needed[i]) {
+      if (runwayTemp[i].count > 0) {
+        runwayData[i] = runwayTemp[i];
+      }
       runwayData[i].loaded = true;
     }
 
