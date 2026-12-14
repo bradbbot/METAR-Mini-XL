@@ -1,3 +1,8 @@
+# METAR Mini XL v4.9
+
+- Adds an observation-age display option: `OBS x minutes ago`.
+- Highlights the observation line when the report is at least 60 minutes old.
+
 # METAR Mini XL v4.8
 
 - Vertically centers the enlarged airport and flight-category text in the existing 64-pixel banner.

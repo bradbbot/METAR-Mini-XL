@@ -10,7 +10,7 @@ In Boards Manager, install **esp32 by Espressif Systems**. Select **ESP32 Dev Mo
 
 ## 2. Install libraries
 
-In Library Manager install TFT_eSPI by Bodmer, ArduinoJson 7 by Benoit Blanchon (the sketch uses `JsonDocument`), and XPT2046_Touchscreen by Paul Stoffregen. WiFi, HTTPClient, WebServer, DNSServer, Preferences and SPI are provided by the ESP32 core. The v4.8 firmware was compiled with Arduino ESP32 2.0.17, TFT_eSPI 2.5.43, ArduinoJson 7.4.3, and XPT2046_Touchscreen 1.4. Use the default partition scheme for the 4 MB ESP32 Dev Module.
+In Library Manager install TFT_eSPI by Bodmer, ArduinoJson 7 by Benoit Blanchon (the sketch uses `JsonDocument`), and XPT2046_Touchscreen by Paul Stoffregen. WiFi, HTTPClient, WebServer, DNSServer, Preferences and SPI are provided by the ESP32 core. The v4.9 firmware was compiled with Arduino ESP32 2.0.17, TFT_eSPI 2.5.43, ArduinoJson 7.4.3, and XPT2046_Touchscreen 1.4. Use the default partition scheme for the 4 MB ESP32 Dev Module.
 
 ## 3. Configure the display library
 
