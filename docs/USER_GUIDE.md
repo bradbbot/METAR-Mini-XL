@@ -2,7 +2,7 @@
 
 ## Configure
 
-Tap the bottom quarter of the display to enter setup. Join `METAR-Setup` (no password), then visit `http://192.168.4.1/`. Enter up to 20 rotation slots, one airport identifier per line. Repeat an airport to show it more often. Choose a network from the scan or enter its SSID manually (manual entry takes priority). Enter the password for a newly selected network. Leave both network selections blank to retain credentials. Refresh the scan if necessary. Set rotation interval (3–30 seconds), temperature units, time zone (or custom POSIX rule), clock format and METAR observation time. Press **Save and Restart**. Tap above the bottom quarter of the setup screen to exit without saving form edits.
+Tap the bottom quarter of the display to enter setup. Join `METAR-Setup` (no password), then visit `http://192.168.4.1/`. Enter up to 20 rotation slots, one airport identifier per line. Repeat an airport to show it more often. Choose a network from the scan or enter its SSID manually (manual entry takes priority). Enter the password for a newly selected network. Leave both network selections blank to retain credentials. Refresh the scan if necessary. Set rotation interval (3–30 seconds), temperature units, time zone (or custom POSIX rule), clock format and observation-time display: local time, UTC, or age in minutes. Press **Save and Restart**. Tap above the bottom quarter of the setup screen to exit without saving form edits.
 
 ## Display settings
 
@@ -14,7 +14,7 @@ Tap the bottom quarter of the display to enter setup. Join `METAR-Setup` (no pas
 
 ## Normal display
 
-The airport banner indicates flight category: green VFR, blue MVFR, red IFR, magenta LIFR; gray for unknown. The display cycles automatically; tap above the bottom quarter to advance immediately. Wind is displayed as direction @ speed in knots, with gusts when reported. Clouds retain METAR notation (e.g. OVC004 means overcast at 400 ft above airport level). VIS is reported visibility, ALT is altimeter setting, TEMP/DEW is temperature and dew point, DEN ALT is estimated density altitude in feet from the observation and station elevation, WEATHER is reported conditions, and RUNWAYS shows runway ends. LOCAL is the device clock; OBS or Z shows report time, not download time.
+The airport banner indicates flight category: green VFR, blue MVFR, red IFR, magenta LIFR; gray for unknown. The display cycles automatically; tap above the bottom quarter to advance immediately. Wind is displayed as direction @ speed in knots, with gusts when reported. Clouds retain METAR notation (e.g. OVC004 means overcast at 400 ft above airport level). VIS is reported visibility, ALT is altimeter setting, TEMP/DEW is temperature and dew point, DEN ALT is estimated density altitude in feet from the observation and station elevation, WEATHER is reported conditions, and RUNWAYS shows runway ends. LOCAL is the device clock. The observation line can show local report time, UTC report time, or its age as `OBS x minutes ago`; observations at least 60 minutes old are highlighted.
 
 ## Runway modes
 

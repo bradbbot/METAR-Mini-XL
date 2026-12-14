@@ -13,7 +13,7 @@
 #include <math.h>
 
 // =====================================================
-// METAR WEATHER STATION v4.8
+// METAR WEATHER STATION v4.9
 // XIITIA-branded 4.0-inch ESP32 display, ST7796S
 //
 // Ron Earp and ChatGPT, with contributions by Chip Flemming.
@@ -91,7 +91,7 @@ const unsigned long RUNWAY_REFRESH_SECONDS = 28UL * 24 * 60 * 60;
 const unsigned long SETUP_IDLE_NO_CLIENT_MS = 5UL * 60 * 1000;
 const unsigned long SETUP_IDLE_WITH_CLIENT_MS = 15UL * 60 * 1000;
 
-const char* VERSION_TEXT = "4.8";
+const char* VERSION_TEXT = "4.9";
 
 const char* AP_NAME = "METAR-Setup";
 
@@ -213,6 +213,7 @@ int rotationSeconds = 5;
 bool useFahrenheit = true;
 bool use24Hour = false;
 bool observationUTC = false;
+bool observationAge = false;
 bool invertColors = false;   // Saved setting, passed to tft.invertDisplay()
 bool displayInverted = false;  // What the panel is showing right now
                                // (differs from invertColors during a preview)
@@ -527,6 +528,7 @@ void saveSettings() {
   prefs.putBool("fahrenheit", useFahrenheit);
   prefs.putBool("hour24", use24Hour);
   prefs.putBool("obsUTC", observationUTC);
+  prefs.putBool("obsAge", observationAge);
   prefs.putBool("invert", invertColors);
   prefs.putInt("brightness", brightness);
   prefs.putInt("fadeMs", airportFadeDurationMs);
@@ -547,6 +549,7 @@ void loadSettings() {
   useFahrenheit = prefs.getBool("fahrenheit", true);
   use24Hour = prefs.getBool("hour24", false);
   observationUTC = prefs.getBool("obsUTC", false);
+  observationAge = prefs.getBool("obsAge", false);
   invertColors = prefs.getBool("invert", false);
   brightness = constrain(prefs.getInt("brightness", 100), 1, 100);
   airportFadeDurationMs = constrain(prefs.getInt("fadeMs", 200), 0, 500);
@@ -1373,14 +1376,24 @@ void drawClockLine(long obsTimestamp) {
 
   String left = "LOCAL " + localClock;
 
-  String right =
-    (observationUTC ? "Z " : "OBS ") +
-    obsClock;
-
   long ageMinutes = -1;
   if (now >= 1700000000 && obsTimestamp > 0) {
     ageMinutes = (long)(now - obsTimestamp) / 60;
   }
+
+  String right;
+  if (observationAge) {
+    if (ageMinutes >= 0) {
+      right = "OBS ";
+      right += ageMinutes;
+      right += " minutes ago";
+    } else {
+      right = "OBS --";
+    }
+  } else {
+    right = (observationUTC ? "Z " : "OBS ") + obsClock;
+  }
+
   const uint16_t observationColor =
     ageMinutes >= 60 ? warningColor : FG;
 
@@ -1389,11 +1402,22 @@ void drawClockLine(long obsTimestamp) {
     const int lineSpacing = fontHeight + 2;
     const int rectangleCenterY = (dividerY + height) / 2;
     const int firstLineY = rectangleCenterY - lineSpacing / 2;
+    int observationFont = 4;
 
-    if (ageMinutes >= 120) {
-      right = "STALE " + right;
-    } else if (ageMinutes >= 60) {
-      right = "OLD " + right;
+    while (
+      observationAge &&
+      observationFont > 1 &&
+      tft.textWidth(right, observationFont) > width - 16
+    ) {
+      observationFont--;
+    }
+
+    if (!observationAge) {
+      if (ageMinutes >= 120) {
+        right = "STALE " + right;
+      } else if (ageMinutes >= 60) {
+        right = "OLD " + right;
+      }
     }
 
     drawHeavyText(
@@ -1402,19 +1426,35 @@ void drawClockLine(long obsTimestamp) {
     );
 
     drawHeavyText(
-      fitText(right, 4, width - 16), width / 2, firstLineY + lineSpacing, 4,
+      fitText(right, observationFont, width - 16),
+      width / 2, firstLineY + lineSpacing, observationFont,
       observationColor, BG, MC_DATUM
     );
   } else {
     const int clockY = clockAreaTop + 6;
+    int observationFont = 2;
+
+    while (
+      observationAge &&
+      observationFont > 1 &&
+      tft.textWidth(left, 2) + tft.textWidth(right, observationFont) >
+        width - 12
+    ) {
+      observationFont--;
+    }
+
+    const int rightWidth =
+      width - 12 - tft.textWidth(left, 2);
+    if (observationAge && rightWidth > 0)
+      right = fitText(right, observationFont, rightWidth);
+
     drawHeavyText(
       left, 5, clockY, 2,
       FG, BG, TL_DATUM
     );
-
     drawHeavyText(
-      right, width - 6, clockY, 2,
-      FG, BG, TR_DATUM
+      right, width - 6, clockY, observationFont,
+      observationAge ? observationColor : FG, BG, TR_DATUM
     );
   }
 
@@ -2145,12 +2185,16 @@ small {color:#c4d0e2;}
 )HTML";
 
   page += "<option value='LOCAL'";
-  if (!observationUTC) page += " selected";
+  if (!observationUTC && !observationAge) page += " selected";
   page += ">Local civil time</option>";
 
   page += "<option value='UTC'";
   if (observationUTC) page += " selected";
   page += ">UTC / Zulu</option>";
+
+  page += "<option value='AGE'";
+  if (observationAge) page += " selected";
+  page += ">Age in minutes</option>";
 
   page += R"HTML(
 </select>
@@ -2390,7 +2434,9 @@ void initializePortalRoutes() {
 
     useFahrenheit = server.arg("temp") != "C";
     use24Hour = server.arg("hourformat") == "24";
-    observationUTC = server.arg("obstime") == "UTC";
+    String observationMode = server.arg("obstime");
+    observationUTC = observationMode == "UTC";
+    observationAge = observationMode == "AGE";
 
     // Checked box submits "invert"; unchecked submits nothing.
     invertColors = server.hasArg("invert");

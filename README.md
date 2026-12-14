@@ -14,7 +14,8 @@ METAR Mini XL cycles through your selected airports, presenting current reported
 - Color-coded flight categories: VFR green, MVFR blue, IFR red, LIFR magenta.
 - Wind, clouds, visibility, altimeter, temperature/dew point, estimated density altitude, reported weather and runway identifiers.
 - Automatic runway lookup, filtering and manual runway entry; green highlight for the runway end with the greatest calculated positive headwind.
-- Local clock and local or UTC METAR observation time; 12/24-hour clock; Fahrenheit or Celsius.
+- Local clock and local, UTC, or observation-age display; observations older than an hour are highlighted.
+- 12/24-hour clock; Fahrenheit or Celsius.
 - Touchscreen navigation and password-free local setup portal.
 - Manual brightness, configurable backlight fade between airport changes (an XL improvement over the original METAR Mini), display inversion, black or white background, and scheduled screen sleep.
 - A completed runway database download is cached even when an airport has no matching OurAirports runway rows, preventing a full download on every boot; the cache refreshes periodically. METAR requests run approximately every five minutes in normal operation.
