@@ -4,9 +4,9 @@
 
 METAR Mini XL cycles through your selected airports, presenting current reported weather in a readable, color-coded format. Configure it from a phone or computer without editing firmware.
 
-![METAR Mini XL displaying KTTA in LIFR conditions](Images/METAR_Mini_Main.jpg)
+![METAR Mini XL in its 4-inch portrait desktop case](docs/installer-xl/case.jpg)
 
-[IFR display example](Images/METAR_Mini_IFR.jpg) · [Previous 2.8-inch enclosure and power connection](Images/Rear_Enclosure.jpg)
+[IFR display example](Images/METAR_Mini_IFR.jpg) · [Previous 2.8-inch enclosure and power connection](Images/Rear_Enclosure.jpg) · [4-inch case on Printables](https://www.printables.com/model/1957007-portrait-desktop-case-for-40-cyd-metar-mini-xl-wea)
 
 ## Features
 
@@ -26,7 +26,7 @@ METAR Mini XL cycles through your selected airports, presenting current reported
 | XIITIA 4.0-inch ESP32 display | 1 | 320 × 480 ST7796S LCD, XPT2046 resistive touch, classic ESP32; this is the board used for testing |
 | USB data/power cable | 1 | Match the board's connector |
 | 5 V USB power supply | 1 | Regulated; 1 A or greater recommended |
-| Compatible enclosure | Optional | Not included; existing enclosure files are for the smaller 2.8-inch board |
+| Compatible enclosure | Optional | [4-inch portrait desktop case on Printables](https://www.printables.com/model/1957007-portrait-desktop-case-for-40-cyd-metar-mini-xl-wea) |
 
 The LCD and touch controller share the SPI bus. The firmware uses the LCDwiki pin assignment and portrait orientation. Similarly equipped boards from other brands may work if their display controller, touch controller, resolution, and pin assignment match, but they have not been independently verified. Check touch calibration and display colors on the actual board. Automatic brightness is not available because the board documentation does not identify a light-sensor pin.
 
@@ -38,9 +38,13 @@ Alternatively, follow [Installation and compilation](docs/INSTALLATION.md) to up
 
 ## 3D-printed enclosures
 
+### METAR Mini XL 4-inch portrait case
+
+The case shown above is available on [Printables](https://www.printables.com/model/1957007-portrait-desktop-case-for-40-cyd-metar-mini-xl-wea); its files are hosted there and are not redistributed in this repository.
+
 ### Existing 2.8-inch CYD enclosure (not compatible)
 
-The included [3MF file](Enclosures/Meteo%20Common%20Share.3mf), designed by Giuseppe (Peppe) Minniti, is for the smaller ESP32-2432S028 and will not fit the 4-inch display. It is provided unchanged under its original Creative Commons Attribution license. See [enclosure credits](Enclosures/README.md). A compatible enclosure for the 4-inch board is not included.
+The included [3MF file](Enclosures/Meteo%20Common%20Share.3mf), designed by Giuseppe (Peppe) Minniti, is for the smaller ESP32-2432S028 and will not fit the 4-inch display. It is provided unchanged under its original Creative Commons Attribution license. See [enclosure credits](Enclosures/README.md).
 
 ### Preferred: Aura – Smart Weather Forecast Display
 
