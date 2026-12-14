@@ -45,7 +45,7 @@ The 4-inch portrait desktop case shown above is available on [Printables](https:
 - METAR observations: [NOAA Aviation Weather Center](https://aviationweather.gov/data/api/).
 - Runway data: [OurAirports](https://ourairports.com/data/).
 - Libraries: [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI), [ArduinoJson](https://arduinojson.org/), [XPT2046_Touchscreen](https://github.com/PaulStoffregen/XPT2046_Touchscreen), and [Arduino ESP32](https://github.com/espressif/arduino-esp32).
-- Developed by Ron Earp and ChatGPT, with contributions by Chip Flemming.
+- Original METAR Mini by Ron Earp, with contributions by Chip Flemming and ChatGPT. The 4-inch METAR Mini XL adaptation, project updates, and case design by Brad Baisley, with AI assistance from GitHub Copilot.
 
 ## Important aviation and security limitations
 

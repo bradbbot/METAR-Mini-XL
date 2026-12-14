@@ -6,6 +6,7 @@
 - Uses the LCDwiki GPIO assignment and shared display/touch HSPI bus.
 - Enlarges weather rows, clock text, status messages and setup instructions for the portrait display.
 - Reflows the weather rows, runway section, clock and touch zones to use the 320 × 480 panel.
+- Adds clear vertical spacing between the weather and runway rows.
 - Clears the preceding runway status and progress text before each redraw, adds configurable airport-change fade settings (defaults: 200 ms, dim to 30% of manual brightness), and centers the clock text block in the area below its divider.
 - Removes automatic brightness because the board documentation does not identify a light-sensor GPIO.
 - Adds a browser installer for the XIITIA-branded 4.0-inch board, tested with desktop Chrome/Edge.
@@ -31,7 +32,7 @@ Compiled and tested on the physical board with Arduino ESP32 2.0.17, TFT_eSPI 2.
 - Buffered runway CSV download over HTTP/1.0, periodic cache refresh, shared airport alias matching, and runway listings when only an approximate magnetic heading is available.
 - Improved VFR banner contrast, consistent version labels, and three-digit numeric wind directions.
 
-Developed by Ron Earp and ChatGPT, with contributions by Chip Flemming.
+Original METAR Mini by Ron Earp, with contributions by Chip Flemming and ChatGPT. The 4-inch METAR Mini XL adaptation, project updates, and case design by Brad Baisley, with AI assistance from GitHub Copilot.
 
 ## METAR Mini v4.5
 

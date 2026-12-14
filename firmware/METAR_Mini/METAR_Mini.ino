@@ -1169,7 +1169,7 @@ void displayRow(
 void drawRunways(JsonObjectConst metar) {
   const bool largePortrait = tft.height() >= 400;
   const int font = largePortrait ? 4 : 2;
-  const int y = largePortrait ? 356 : 235;
+  const int y = largePortrait ? 368 : 235;
 
   drawHeavyText(
     "RUNWAYS", 7, y, font,
