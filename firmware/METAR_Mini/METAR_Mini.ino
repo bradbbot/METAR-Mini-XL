@@ -13,7 +13,7 @@
 #include <math.h>
 
 // =====================================================
-// METAR WEATHER STATION v4.6
+// METAR WEATHER STATION v4.8
 // XIITIA-branded 4.0-inch ESP32 display, ST7796S
 //
 // Ron Earp and ChatGPT, with contributions by Chip Flemming.
@@ -91,7 +91,7 @@ const unsigned long RUNWAY_REFRESH_SECONDS = 28UL * 24 * 60 * 60;
 const unsigned long SETUP_IDLE_NO_CLIENT_MS = 5UL * 60 * 1000;
 const unsigned long SETUP_IDLE_WITH_CLIENT_MS = 15UL * 60 * 1000;
 
-const char* VERSION_TEXT = "4.7";
+const char* VERSION_TEXT = "4.8";
 
 const char* AP_NAME = "METAR-Setup";
 
@@ -1503,7 +1503,7 @@ void drawMETAR(JsonObjectConst metar) {
 
   if (largePortrait) {
     tft.setTextSize(2);
-    const int bannerTextY = bannerHeight / 2;
+    const int bannerTextY = bannerHeight / 2 + 6;
     int categoryFont = 4;
     const int airportWidth = tft.textWidth(airport, 4);
 
