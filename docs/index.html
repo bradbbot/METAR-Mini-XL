@@ -52,7 +52,14 @@
   <section>
     <h2>Hardware</h2>
     <p>The LCD and XPT2046 touch controller share the SPI bus. The firmware uses the documented LCDwiki pin assignment. Automatic brightness is not available because the documented pinout does not identify a light-sensor GPIO.</p>
-    <p>The 4-inch portrait desktop case shown above is available on <a href="https://www.printables.com/model/1957007-portrait-desktop-case-for-40-cyd-metar-mini-xl-wea">Printables</a>. The enclosure files included in this repository are for the smaller 2.8-inch display and do not fit this board.</p>
+    <p>The 4-inch portrait desktop case shown above is available on <a href="https://www.printables.com/model/1957007-portrait-desktop-case-for-40-cyd-metar-mini-xl-wea">Printables</a>.</p>
+  </section>
+  <section>
+    <h2>What's improved in XL</h2>
+    <ul>
+      <li>Configurable backlight fade between airport changes, an improvement over the original METAR Mini.</li>
+      <li>Completed runway database downloads are cached even when an airport has no matching OurAirports runway rows, so a missing or mismatched record does not trigger a full download on every boot. The cache refreshes periodically; it does not correct errors in the source data.</li>
+    </ul>
   </section>
   <section>
     <h2>Troubleshooting</h2>
