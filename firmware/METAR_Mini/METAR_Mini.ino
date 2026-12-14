@@ -416,6 +416,21 @@ void drawHeavyText(
   tft.drawString(text, x + 1, y, font);
 }
 
+void drawBannerText(
+  const String &text,
+  int x,
+  int y,
+  const GFXfont *font,
+  uint16_t color,
+  uint16_t background,
+  uint8_t datum
+) {
+  tft.setFreeFont(font);
+  tft.setTextDatum(datum);
+  tft.setTextColor(color, background);
+  tft.drawString(text, x, y);
+}
+
 void statusMessage(String title, String detail) {
   tft.fillScreen(BG);
   const int centerX = tft.width() / 2;
@@ -1501,24 +1516,45 @@ void drawMETAR(JsonObjectConst metar) {
   uint16_t banner = categoryColor(category);
   tft.fillRect(0, 0, width, bannerHeight, banner);
 
-  drawHeavyText(
-    airport, 10, bannerHeight / 2, 4,
-    TFT_WHITE, banner, ML_DATUM
-  );
+  if (largePortrait) {
+    const int bannerTextY = bannerHeight / 2;
+    const GFXfont *bannerFont = &FreeSansBold24pt7b;
+    const GFXfont *categoryFont = bannerFont;
 
-  int categoryFont = 4;
+    tft.setFreeFont(bannerFont);
+    const int airportWidth = tft.textWidth(airport);
+    if (airportWidth + tft.textWidth(category) + 24 > width)
+      categoryFont = &FreeSansBold18pt7b;
 
-  if (
-    tft.textWidth(airport, 4) +
-    tft.textWidth(category, 4) + 24 > width
-  ) {
-    categoryFont = 2;
+    drawBannerText(
+      airport, 10, bannerTextY, bannerFont,
+      TFT_WHITE, banner, ML_DATUM
+    );
+    drawBannerText(
+      category, width - 10, bannerTextY, categoryFont,
+      TFT_WHITE, banner, MR_DATUM
+    );
+    tft.setTextFont(4);
+  } else {
+    drawHeavyText(
+      airport, 10, bannerHeight / 2, 4,
+      TFT_WHITE, banner, ML_DATUM
+    );
+
+    int categoryFont = 4;
+
+    if (
+      tft.textWidth(airport, 4) +
+      tft.textWidth(category, 4) + 24 > width
+    ) {
+      categoryFont = 2;
+    }
+
+    drawHeavyText(
+      category, width - 10, bannerHeight / 2, categoryFont,
+      TFT_WHITE, banner, MR_DATUM
+    );
   }
-
-  drawHeavyText(
-    category, width - 10, bannerHeight / 2, categoryFont,
-    TFT_WHITE, banner, MR_DATUM
-  );
 
   // WIND
   String wind = "--";

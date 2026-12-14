@@ -7,6 +7,7 @@
 - Enlarges weather rows, clock text, status messages and setup instructions for the portrait display.
 - Reflows the weather rows, runway section, clock and touch zones to use the 320 × 480 panel.
 - Adds clear vertical spacing between the weather and runway rows.
+- Enlarges and vertically centers the airport and flight-category banner text.
 - Clears the preceding runway status and progress text before each redraw, adds configurable airport-change fade settings (defaults: 200 ms, dim to 30% of manual brightness), and centers the clock text block in the area below its divider.
 - Removes automatic brightness because the board documentation does not identify a light-sensor GPIO.
 - Adds a browser installer for the XIITIA-branded 4.0-inch board, tested with desktop Chrome/Edge.
