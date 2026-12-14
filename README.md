@@ -4,7 +4,7 @@
 
 METAR Mini XL cycles through your selected airports, presenting current reported weather in a readable, color-coded format. Configure it from a phone or computer without editing firmware.
 
-![METAR Mini XL in its 4-inch portrait desktop case](docs/installer-xl/case.jpg)
+![METAR Mini XL in its case showing the enlarged airport banner and spaced runway row](docs/installer-xl/case.jpg)
 
 [IFR display example](Images/METAR_Mini_IFR.jpg) · [4-inch case on Printables](https://www.printables.com/model/1957007-portrait-desktop-case-for-40-cyd-metar-mini-xl-wea)
 
