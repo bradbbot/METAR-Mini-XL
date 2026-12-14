@@ -31,7 +31,7 @@ Compiled and tested on the physical board with Arduino ESP32 2.0.17, TFT_eSPI 2.
 - Buffered runway CSV download over HTTP/1.0, periodic cache refresh, shared airport alias matching, and runway listings when only an approximate magnetic heading is available.
 - Improved VFR banner contrast, consistent version labels, and three-digit numeric wind directions.
 
-Developed by Ron Earp and ChatGPT, with contributions by Chip Flemming.
+Original METAR Mini by Ron Earp, with contributions by Chip Flemming and ChatGPT. The 4-inch METAR Mini XL adaptation, project updates, and case design by Brad Baisley, with AI assistance from GitHub Copilot.
 
 ## METAR Mini v4.5
 
