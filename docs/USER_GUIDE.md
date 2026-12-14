@@ -31,12 +31,14 @@ Normal weather refresh is approximately five minutes. Failed requests may leave 
 
 ## Setup photographs
 
-These photographs illustrate the setup workflow; some show earlier firmware revisions.
+These photographs show setup mode and the current web configuration pages.
 
-![Setup mode](../Images/Setup_Mode.jpg)
+![METAR Mini XL setup screen with the METAR-Setup network and browser address](../Images/Setup_Mode.jpg)
 
-![Runway database](../Images/Runway_Database.jpg)
+![Configuration page with brightness, dimming, and daily screen sleep settings](../Images/Configuration_1.png)
 
-![Configuration page](../Images/Configuration_1.jpg)
+![Airport list and runway configuration page](../Images/Configuration_2.png)
 
-![Additional configuration](../Images/Configuration_2.jpg)
+![Display and time configuration page](../Images/Configuration_3.png)
+
+![Wi-Fi configuration page with save and restart controls](../Images/Configuration_4.png)
