@@ -1,4 +1,8 @@
-# METAR Mini v4.7
+# METAR Mini XL v4.8
+
+- Vertically centers the enlarged airport and flight-category text in the existing 64-pixel banner.
+
+# METAR Mini XL v4.7
 
 ## Hardware adaptation
 
