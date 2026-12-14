@@ -6,7 +6,7 @@ METAR Mini XL cycles through your selected airports, presenting current reported
 
 ![METAR Mini XL in its 4-inch portrait desktop case](docs/installer-xl/case.jpg)
 
-[IFR display example](Images/METAR_Mini_IFR.jpg) · [Previous 2.8-inch enclosure and power connection](Images/Rear_Enclosure.jpg) · [4-inch case on Printables](https://www.printables.com/model/1957007-portrait-desktop-case-for-40-cyd-metar-mini-xl-wea)
+[IFR display example](Images/METAR_Mini_IFR.jpg) · [4-inch case on Printables](https://www.printables.com/model/1957007-portrait-desktop-case-for-40-cyd-metar-mini-xl-wea)
 
 ## Features
 
@@ -16,8 +16,8 @@ METAR Mini XL cycles through your selected airports, presenting current reported
 - Automatic runway lookup, filtering and manual runway entry; green highlight for the runway end with the greatest calculated positive headwind.
 - Local clock and local or UTC METAR observation time; 12/24-hour clock; Fahrenheit or Celsius.
 - Touchscreen navigation and password-free local setup portal.
-- Manual brightness, adjustable airport-change fade, display inversion, black or white background, and scheduled screen sleep.
-- Saved settings and cached runway data; METAR requests approximately every five minutes in normal operation.
+- Manual brightness, configurable backlight fade between airport changes (an XL improvement over the original METAR Mini), display inversion, black or white background, and scheduled screen sleep.
+- A completed runway database download is cached even when an airport has no matching OurAirports runway rows, preventing a full download on every boot; the cache refreshes periodically. METAR requests run approximately every five minutes in normal operation.
 
 ## Hardware
 
@@ -36,19 +36,9 @@ For a quick install, use the [METAR Mini XL browser installer](https://bradbbot.
 
 Alternatively, follow [Installation and compilation](docs/INSTALLATION.md) to upload with Arduino IDE. On first boot, connect to `METAR-Setup` from your phone (no password), and open `http://192.168.4.1/`. Enter airport IDs, select your Wi-Fi network, enter its password, and choose your preferences. See the [Operating guide](docs/USER_GUIDE.md) for runway settings and touchscreen navigation.
 
-## 3D-printed enclosures
+## 3D-printed enclosure
 
-### METAR Mini XL 4-inch portrait case
-
-The case shown above is available on [Printables](https://www.printables.com/model/1957007-portrait-desktop-case-for-40-cyd-metar-mini-xl-wea); its files are hosted there and are not redistributed in this repository.
-
-### Existing 2.8-inch CYD enclosure (not compatible)
-
-The included [3MF file](Enclosures/Meteo%20Common%20Share.3mf), designed by Giuseppe (Peppe) Minniti, is for the smaller ESP32-2432S028 and will not fit the 4-inch display. It is provided unchanged under its original Creative Commons Attribution license. See [enclosure credits](Enclosures/README.md).
-
-### Preferred: Aura – Smart Weather Forecast Display
-
-The project author's preferred angled desktop enclosure is available from [MakerWorld](https://makerworld.com/en/models/1382304-aura-smart-weather-forecast-display?from=search#profileId-1430975). Its compatibility with the 4-inch board has not been verified. Its design files are not redistributed here.
+The 4-inch portrait desktop case shown above is available on [Printables](https://www.printables.com/model/1957007-portrait-desktop-case-for-40-cyd-metar-mini-xl-wea). Its files are hosted there and are not redistributed in this repository.
 
 ## Data and acknowledgments
 
