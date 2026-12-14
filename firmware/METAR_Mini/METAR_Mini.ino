@@ -416,21 +416,6 @@ void drawHeavyText(
   tft.drawString(text, x + 1, y, font);
 }
 
-void drawBannerText(
-  const String &text,
-  int x,
-  int y,
-  const GFXfont *font,
-  uint16_t color,
-  uint16_t background,
-  uint8_t datum
-) {
-  tft.setFreeFont(font);
-  tft.setTextDatum(datum);
-  tft.setTextColor(color, background);
-  tft.drawString(text, x, y);
-}
-
 void statusMessage(String title, String detail) {
   tft.fillScreen(BG);
   const int centerX = tft.width() / 2;
@@ -1517,23 +1502,25 @@ void drawMETAR(JsonObjectConst metar) {
   tft.fillRect(0, 0, width, bannerHeight, banner);
 
   if (largePortrait) {
+    tft.setTextSize(2);
     const int bannerTextY = bannerHeight / 2;
-    const GFXfont *bannerFont = &FreeSansBold24pt7b;
-    const GFXfont *categoryFont = bannerFont;
+    int categoryFont = 4;
+    const int airportWidth = tft.textWidth(airport, 4);
 
-    tft.setFreeFont(bannerFont);
-    const int airportWidth = tft.textWidth(airport);
-    if (airportWidth + tft.textWidth(category) + 24 > width)
-      categoryFont = &FreeSansBold18pt7b;
+    if (airportWidth + tft.textWidth(category, 4) + 24 > width)
+      categoryFont = 2;
+    if (airportWidth + tft.textWidth(category, categoryFont) + 24 > width)
+      categoryFont = 1;
 
-    drawBannerText(
-      airport, 10, bannerTextY, bannerFont,
+    drawHeavyText(
+      airport, 10, bannerTextY, 4,
       TFT_WHITE, banner, ML_DATUM
     );
-    drawBannerText(
+    drawHeavyText(
       category, width - 10, bannerTextY, categoryFont,
       TFT_WHITE, banner, MR_DATUM
     );
+    tft.setTextSize(1);
     tft.setTextFont(4);
   } else {
     drawHeavyText(
